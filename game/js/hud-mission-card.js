@@ -46,14 +46,17 @@ export function drawMissionCard(ctx, mission, plane, villages, selected, extingu
   // Selected load rides as a coloured tick beside its bar below, not as
   // a third label fighting for this row.
   bar(ctx, x + 10, y + 54, w - 20, 'WATER', plane.water / 100, '#4aa8e0', `${Math.round(plane.water)}%`);
-  // Fuel + hull share one row as half bars with retardant pips.
+  // Fuel + hull share one row as half bars; the retardant count is
+  // right-aligned to the card edge so it can never spill past it.
   ctx.font = '700 20px Arial';
   ctx.fillStyle = '#9fd8ff'; ctx.fillText('FUEL', x + 10, y + 93);
-  ctx.fillStyle = 'rgba(255,255,255,0.14)'; ctx.fillRect(x + 62, y + 80, 44, 12);
-  ctx.fillStyle = plane.fuel < 25 ? '#ff6a55' : '#ffd166'; ctx.fillRect(x + 62, y + 80, 44 * clamp(plane.fuel / 100, 0, 1), 12);
-  ctx.fillStyle = '#9fd8ff'; ctx.fillText('HULL', x + 114, y + 93);
-  ctx.fillStyle = 'rgba(255,255,255,0.14)'; ctx.fillRect(x + 166, y + 80, 44, 12);
-  ctx.fillStyle = plane.hull < 40 ? '#ff6a55' : '#7ce38b'; ctx.fillRect(x + 166, y + 80, 44 * clamp(plane.hull / 100, 0, 1), 12);
+  ctx.fillStyle = 'rgba(255,255,255,0.14)'; ctx.fillRect(x + 62, y + 80, 34, 12);
+  ctx.fillStyle = plane.fuel < 25 ? '#ff6a55' : '#ffd166'; ctx.fillRect(x + 62, y + 80, 34 * clamp(plane.fuel / 100, 0, 1), 12);
+  ctx.fillStyle = '#9fd8ff'; ctx.fillText('HULL', x + 102, y + 93);
+  ctx.fillStyle = 'rgba(255,255,255,0.14)'; ctx.fillRect(x + 154, y + 80, 30, 12);
+  ctx.fillStyle = plane.hull < 40 ? '#ff6a55' : '#7ce38b'; ctx.fillRect(x + 154, y + 80, 30 * clamp(plane.hull / 100, 0, 1), 12);
   ctx.fillStyle = plane.retardant > 0 ? '#f48aa0' : 'rgba(170,195,220,0.5)';
-  ctx.fillText(`RET ${plane.retardant}/1`, x + 216, y + 93);
+  ctx.textAlign = 'right';
+  ctx.fillText(`RET ${plane.retardant}/1`, x + w - 10, y + 93);
+  ctx.textAlign = 'left';
 }

@@ -95,19 +95,29 @@ export function drawWorldLabels(ctx, cam, state) {
     break;
   }
   // Measure, clamp inside the play field, then push apart vertically.
+  // The field stops clear of the HUD panels drawn after the labels:
+  // minimap right edge 300 / top 340, mission card left 980 / top 364,
+  // so no pill can slide under a panel (the DROP pill once did).
   for (const p of pills) {
     p.w = pillWidth(ctx, p.text);
-    p.x = clamp(p.x, 285 + p.w / 2, 1000 - p.w / 2);
-    p.y = clamp(p.y, 66, 344);
+    p.x = clamp(p.x, 312 + p.w / 2, 976 - p.w / 2);
+    p.y = clamp(p.y, 66, 322);
   }
+  // Row packing: each pill tries its wanted row first, then rows below
+  // and above in 38 px steps, taking the first row where its measured
+  // width clears every pill already placed. Pushing only downward
+  // deadlocks against the 322 cap when four pills want one row.
   pills.sort((a, b) => a.y - b.y);
-  for (let i = 0; i < pills.length; i++) {
-    for (let j = i + 1; j < pills.length; j++) {
-      const a = pills[i], b = pills[j];
-      const overlapX = Math.abs(a.x - b.x) < (a.w + b.w) / 2 + 8;
-      const overlapY = Math.abs(a.y - b.y) < 36;
-      if (overlapX && overlapY) b.y = clamp(a.y + 38, 66, 352);
+  const placed = [];
+  for (const p of pills) {
+    const rows = [p.y];
+    for (let k = 1; k <= 6; k++) { rows.push(p.y + 38 * k, p.y - 38 * k); }
+    for (const ry of rows) {
+      const y = clamp(ry, 66, 322);
+      const clear = placed.every((q) => Math.abs(q.y - y) >= 36 || Math.abs(q.x - p.x) >= (q.w + p.w) / 2 + 8);
+      if (clear) { p.y = y; break; }
     }
+    placed.push(p);
   }
   for (const p of pills) drawPill(ctx, p);
   return pills.length;

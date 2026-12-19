@@ -36,29 +36,30 @@ export function drawRouteBook(ctx, state) {
   panel(ctx, 16, 48, 452, 336, 'FIRE MAP — 6 REGIONS × 8');
   const regionRows = [0, 1, 2, 3, 4, 5];
   regionRows.forEach((region, row) => {
-    const y = 116 + row * 48;
-    // Region label with a backing strip so it stays readable where it
-    // passes the previous row's nodes.
+    // Each 49 px row band holds its label strip (top 22 px) and its
+    // nodes below it, so a label can never cross the previous row's
+    // nodes the way the old 48 px pitch let it.
+    const top = 84 + row * 49;
     ctx.font = '700 20px Arial';
     const label = REGIONS[region].name.toUpperCase();
     ctx.fillStyle = 'rgba(10,20,34,0.92)';
-    ctx.fillRect(24, y - 36, ctx.measureText(label).width + 10, 24);
+    ctx.fillRect(24, top, ctx.measureText(label).width + 10, 22);
     ctx.fillStyle = '#cfe8ff';
-    ctx.fillText(label, 28, y - 18);
+    ctx.fillText(label, 28, top + 17);
     const inRegion = fires.filter((f) => f.region === region);
     inRegion.forEach((f, col) => {
-      const x = 44 + col * 52;
+      const x = 46 + col * 54;
       const stamp = stamps[f.id - 1];
       const colr = stampColor(stamp);
-      ctx.beginPath(); ctx.arc(x, y + 10, 14, 0, Math.PI * 2);
+      ctx.beginPath(); ctx.arc(x, top + 36, 12, 0, Math.PI * 2);
       ctx.fillStyle = colr || 'rgba(90,115,140,0.35)';
       ctx.fill();
       ctx.strokeStyle = f.id === selection ? '#ffd166' : 'rgba(200,230,255,0.5)';
       ctx.lineWidth = f.id === selection ? 3.4 : 1.4;
       ctx.stroke();
-      ctx.font = '700 20px Arial'; ctx.textAlign = 'center';
+      ctx.font = '700 18px Arial'; ctx.textAlign = 'center';
       ctx.fillStyle = colr ? '#14202e' : '#eaf6ff';
-      ctx.fillText(String(f.id), x, y + 17);
+      ctx.fillText(String(f.id), x, top + 42);
       ctx.textAlign = 'left';
     });
   });

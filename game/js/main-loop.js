@@ -243,10 +243,18 @@ function renderPlay() {
   drawDials(ctx, plane, game.warnings, game.time);
   drawMissionCard(ctx, game.mission, plane, game.villages, game.selected, game.extinguishedPct);
   drawPopups(ctx, game.popups);
-  // Controls hint, one line, above the dial strip.
+  // Controls hint, one line, above the dial strip. It sits on a solid
+  // backing pill: mid-drop the white water curtain falls exactly here,
+  // and translucent text over it washed out.
   ctx.font = '700 20px Arial'; ctx.textAlign = 'center';
-  ctx.fillStyle = 'rgba(230,244,255,0.75)';
-  ctx.fillText('MOUSE STEER · W/S THROTTLE · SHIFT SCOOP · SPACE DROP', 640, 406);
+  const hint = 'MOUSE STEER · W/S THROTTLE · SHIFT SCOOP · SPACE DROP';
+  const hintW = ctx.measureText(hint).width + 28;
+  ctx.fillStyle = 'rgba(8,14,22,0.82)';
+  ctx.beginPath(); ctx.roundRect(640 - hintW / 2, 382, hintW, 30, 7); ctx.fill();
+  ctx.strokeStyle = 'rgba(140,180,210,0.4)'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.roundRect(640 - hintW / 2, 382, hintW, 30, 7); ctx.stroke();
+  ctx.fillStyle = '#eaf6ff';
+  ctx.fillText(hint, 640, 404);
   ctx.textAlign = 'left';
 }
 

@@ -18,7 +18,7 @@ export function drawTapes(ctx, plane, hm) {
   const altFt = Math.round(plane.alt * 3.28084);
   const aglFt = Math.round(aglOf(plane, hm) * 3.28084);
   // Left: altitude.
-  panel(ctx, 0, 40, 120, 300);
+  panel(ctx, 2, 40, 120, 300);
   ctx.fillStyle = '#9fd8ff'; ctx.font = '700 20px Arial'; ctx.textAlign = 'left';
   ctx.fillText('ALT', 10, 66);
   ctx.fillStyle = '#ffffff'; ctx.font = '700 30px Arial';
@@ -51,7 +51,7 @@ export function drawTapes(ctx, plane, hm) {
   ctx.closePath(); ctx.fill();
 
   // Right: speed.
-  panel(ctx, 1160, 40, 120, 300);
+  panel(ctx, 1158, 40, 120, 300);
   ctx.fillStyle = '#9fd8ff'; ctx.font = '700 20px Arial';
   ctx.fillText('SPD', 1170, 66);
   ctx.fillStyle = plane.speed < 70 ? '#ff7a5c' : '#ffffff'; ctx.font = '700 30px Arial';
@@ -82,6 +82,6 @@ export function drawTapes(ctx, plane, hm) {
   ctx.font = '700 20px Arial';
   ctx.fillStyle = plane.doorsOpen ? '#ffd166' : '#8aa4b8';
   ctx.textAlign = 'right';
-  ctx.fillText(plane.doorsOpen ? 'DOOR OPEN' : 'DOOR SHUT', 1272, 336);
+  ctx.fillText(plane.doorsOpen ? 'DOOR OPEN' : 'DOOR SHUT', 1268, 336);
   ctx.textAlign = 'left';
 }

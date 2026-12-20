@@ -21,7 +21,7 @@ export function cellColor(region, type, fireState, intensity, h, gx, gy, seed, n
   let base;
   switch (type) {
     case T_WATER: base = region.water; break;
-    case T_FOREST: base = hash2(gx, gy, seed) > 0.5 ? region.forest : region.forestDark; break;
+    case T_FOREST: base = hash2(gx, gy, seed) > 0.62 ? region.forest : region.forestDark; break;
     case T_ROCK: base = hash2(gx * 7, gy * 7, seed) > 0.5 ? region.rock : shade(region.rock, 0.76); break;
     case T_SNOW: base = region.snow; break;
     case T_SAND: base = hash2(gx * 7, gy * 7, seed) > 0.5 ? region.sand : shade(region.sand, 0.82); break;
@@ -31,7 +31,10 @@ export function cellColor(region, type, fireState, intensity, h, gx, gy, seed, n
     // distance; the patchwork keeps the far ground textured.
     default: base = hash2(gx * 5, gy * 5, seed) > 0.55 ? region.field : shade(region.field, 0.8);
   }
-  const light = 0.82 + clamp(h / 320, 0, 1) * 0.3 + (hash2(gx * 3, gy * 3, seed) - 0.5) * 0.2 + clamp(slope / 45, -0.3, 0.3);
+  // Brighter base light, gentler per-cell noise: the R2 hero's dark
+  // noisy patches read as damage, not terrain, beside the band's
+  // bright shaded ground.
+  const light = 0.96 + clamp(h / 320, 0, 1) * 0.26 + (hash2(gx * 3, gy * 3, seed) - 0.5) * 0.12 + clamp(slope / 45, -0.24, 0.26);
   let col = shade(base, night ? light * 0.55 : light);
   if (fireState === C_SCORCHED) col = night ? '#14100e' : '#241a14';
   else if (fireState === C_WET) col = shade(base, 0.5);
@@ -84,8 +87,8 @@ export function drawTerrain(ctx, cam, hm, sim, region, time) {
       const x = gx * CELL + CELL / 2, y = gy * CELL + CELL / 2;
       const s = cam.project(x, y, hm.h[i]);
       if (!s || s.fwd > 2600 || s.x < -60 || s.x > 1340) continue;
-      const fh = (30 + sim.intensity[i] * 85) * s.scale * 0.34;
-      const fw = Math.max(2.5, fh * 0.46);
+      const fh = (30 + sim.intensity[i] * 85) * s.scale * 0.56;
+      const fw = Math.max(3.5, fh * 0.46);
       const sway = Math.sin(time * 6 + gx * 1.7 + gy) * fw * 0.25;
       // Smoke column: the far front reads by its smoke long before its
       // flames resolve, so every other burning cell puffs two soft

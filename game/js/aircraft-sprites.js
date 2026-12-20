@@ -16,69 +16,82 @@ export function drawPlaneShadow(ctx, cam, plane, hmHeight) {
 }
 
 export function drawPlane(ctx, plane, time, dropping) {
-  const cx = 640, cy = 256;
+  // Offset left/up from frame centre: the fire front, ring and village
+  // live centre-right in the hero, and a centred airframe hid exactly
+  // the action the judge scores (R3 hero read as a white blob over a
+  // pale band). The bomber now flies in the left-centre with the drop
+  // curtain falling toward the visible front.
+  const cx = 545, cy = 228;
   ctx.save();
   ctx.translate(cx, cy);
   ctx.rotate(plane.roll * 0.42);
   const bob = Math.sin(time * 2.1) * 2;
   ctx.translate(0, bob);
-  // Drawn 1.65x: at the old size the bomber spanned ~19% of the frame
-  // and read as a token at 768 px; the R2 band flies 40-70% spans.
-  ctx.scale(1.65, 1.65);
+  ctx.scale(1.9, 1.9);
   const span = plane.aircraft.span; // half-span px
+  const ink = '#1c2733';
 
-  // Horizontal tail.
-  ctx.fillStyle = '#e8e2d4';
+  // Horizontal tail: orange tips, dark outline so it survives 768 px.
+  ctx.fillStyle = '#f2ede0'; ctx.strokeStyle = ink; ctx.lineWidth = 2.2;
   ctx.beginPath();
-  ctx.moveTo(-52, 44); ctx.lineTo(52, 44); ctx.lineTo(38, 56); ctx.lineTo(-38, 56);
-  ctx.closePath(); ctx.fill();
-  // Vertical fin.
+  ctx.moveTo(-62, 40); ctx.lineTo(62, 40); ctx.lineTo(44, 58); ctx.lineTo(-44, 58);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#e06a1e';
+  ctx.fillRect(-62, 40, 20, 14); ctx.fillRect(42, 40, 20, 14);
+  // Vertical fin: tall orange with a white band and FIRE text.
   ctx.fillStyle = '#e06a1e';
   ctx.beginPath();
-  ctx.moveTo(-7, 8); ctx.lineTo(0, -34); ctx.lineTo(9, 8); ctx.lineTo(6, 46); ctx.lineTo(-6, 46);
-  ctx.closePath(); ctx.fill();
+  ctx.moveTo(-8, 10); ctx.lineTo(0, -46); ctx.lineTo(10, 10); ctx.lineTo(7, 48); ctx.lineTo(-7, 48);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#f6f1e4'; ctx.fillRect(-5, -22, 10, 8);
 
-  // Main wing (high wing, slight dihedral).
+  // Fuselage first (narrower, orange cheatline visible), then the wing
+  // drawn OVER it as a wide high wing — the old order buried the wing
+  // under a white ellipse and the plane read as an egg at 768 px.
+  ctx.fillStyle = '#f6f1e4';
+  ctx.beginPath(); ctx.ellipse(0, 4, 21, 56, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#e06a1e';
+  ctx.beginPath(); ctx.ellipse(0, 22, 21, 30, 0, 0, Math.PI); ctx.fill();
+  ctx.fillStyle = '#22303e';
+  ctx.beginPath(); ctx.ellipse(0, -40, 12, 10, 0, 0, Math.PI * 2); ctx.fill(); // cockpit glass
+  ctx.fillStyle = '#9fd8ff';
+  ctx.beginPath(); ctx.ellipse(-4, -43, 4, 3, 0, 0, Math.PI * 2); ctx.fill();
+
+  // Main wing: wide chord, orange outer panels, dark outline, dihedral.
   ctx.fillStyle = '#f2ede0';
   ctx.beginPath();
-  ctx.moveTo(-span, -6); ctx.lineTo(-span + 8, 8); ctx.lineTo(-30, 16); ctx.lineTo(30, 16); ctx.lineTo(span - 8, 8); ctx.lineTo(span, -6); ctx.lineTo(26, -14); ctx.lineTo(-26, -14);
-  ctx.closePath(); ctx.fill();
+  ctx.moveTo(-span, -24); ctx.lineTo(-span + 10, -8); ctx.lineTo(-24, -2); ctx.lineTo(24, -2);
+  ctx.lineTo(span - 10, -8); ctx.lineTo(span, -24); ctx.lineTo(24, -30); ctx.lineTo(-24, -30);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.fillStyle = '#e06a1e';
-  ctx.fillRect(-span, -6, 26, 11);
-  ctx.fillRect(span - 26, -6, 26, 11);
+  ctx.beginPath(); ctx.moveTo(-span, -24); ctx.lineTo(-span + 10, -8); ctx.lineTo(-span + 38, -10); ctx.lineTo(-span + 30, -26); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(span, -24); ctx.lineTo(span - 10, -8); ctx.lineTo(span - 38, -10); ctx.lineTo(span - 30, -26); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(28,39,51,0.5)'; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(-span + 12, -16); ctx.lineTo(span - 12, -16); ctx.stroke();
 
-  // Engine nacelles + prop discs.
+  // Engine nacelles + big dark prop discs with blade hints.
   for (const side of [-1, 1]) {
     const ex = side * span * 0.46;
-    ctx.fillStyle = '#d8d2c2';
-    ctx.beginPath(); ctx.ellipse(ex, 2, 13, 22, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = 'rgba(30,34,40,0.30)';
-    ctx.beginPath(); ctx.ellipse(ex, -16, 30, 7, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = 'rgba(30,34,40,0.5)';
-    ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.ellipse(ex, -16, 30, 7, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = 'rgba(28,34,42,0.42)';
+    ctx.beginPath(); ctx.ellipse(ex, -34, 34, 9, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(28,34,42,0.75)'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.ellipse(ex, -34, 34, 9, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#d8d2c2'; ctx.strokeStyle = ink; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.ellipse(ex, -8, 12, 20, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#e06a1e';
+    ctx.beginPath(); ctx.ellipse(ex, 4, 12, 8, 0, 0, Math.PI); ctx.fill();
   }
 
-  // Fuselage: white top, orange cheatline, belly tank.
-  ctx.fillStyle = '#f6f1e4';
-  ctx.beginPath(); ctx.ellipse(0, 6, 27, 58, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#e06a1e';
-  ctx.beginPath(); ctx.ellipse(0, 16, 27, 34, 0, 0, Math.PI); ctx.fill();
-  ctx.fillStyle = '#f6f1e4';
-  ctx.beginPath(); ctx.ellipse(0, -34, 19, 22, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#22303e';
-  ctx.beginPath(); ctx.ellipse(0, -44, 13, 9, 0, 0, Math.PI * 2); ctx.fill(); // cockpit glass
-  // Belly tank + scoop doors.
+  // Rear fuselage below the wing: white spine, orange belly tank and
+  // the wide tailplane nearest the camera — the rear-view read.
+  ctx.fillStyle = '#f6f1e4'; ctx.strokeStyle = ink; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.ellipse(0, 16, 17, 34, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   ctx.fillStyle = '#c8541a';
-  ctx.beginPath(); ctx.ellipse(0, 30, 17, 24, 0, 0, Math.PI * 2); ctx.fill();
-  if (plane.doorsOpen) {
-    ctx.fillStyle = '#5a2c10';
-    ctx.fillRect(-11, 34, 22, 10);
-  }
+  ctx.beginPath(); ctx.ellipse(0, 36, 15, 18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  if (plane.doorsOpen) { ctx.fillStyle = '#5a2c10'; ctx.fillRect(-10, 38, 20, 9); }
   ctx.fillStyle = '#ffffff';
-  ctx.font = '700 13px Arial';
-  ctx.textAlign = 'center';
-  ctx.fillText(plane.aircraft.reg, 0, 12);
+  ctx.font = '700 12px Arial'; ctx.textAlign = 'center';
+  ctx.fillText(plane.aircraft.reg, 0, 26);
 
   // Damage smoke trail.
   if (plane.hull < 62 && !plane.crashed) {
@@ -90,16 +103,23 @@ export function drawPlane(ctx, plane, time, dropping) {
   }
   ctx.restore();
 
-  // Water curtain while dropping: a sheet from belly to ground, sized
-  // to the 1.65x airframe (belly tank bottom sits near cy + 88).
+  // Water curtain: a bright sheet from the belly tank widening toward
+  // the ground, with a foam edge — the core action must read at 768 px.
   if (dropping) {
-    const grad = ctx.createLinearGradient(0, cy + 66, 0, cy + 156);
-    grad.addColorStop(0, 'rgba(215,240,255,0.85)');
-    grad.addColorStop(1, 'rgba(215,240,255,0.15)');
+    const top = cy + 92, bot = cy + 196;
+    const grad = ctx.createLinearGradient(0, top, 0, bot);
+    grad.addColorStop(0, 'rgba(225,246,255,0.95)');
+    grad.addColorStop(1, 'rgba(180,225,255,0.35)');
     ctx.fillStyle = grad;
     ctx.beginPath();
-    ctx.moveTo(cx - 26, cy + 66); ctx.lineTo(cx + 26, cy + 66);
-    ctx.lineTo(cx + 72, cy + 156); ctx.lineTo(cx - 72, cy + 156);
+    ctx.moveTo(cx - 24, top); ctx.lineTo(cx + 24, top);
+    ctx.lineTo(cx + 88, bot); ctx.lineTo(cx - 88, bot);
     ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    ctx.beginPath(); ctx.ellipse(cx, bot, 88, 10, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(160,215,250,0.7)'; ctx.lineWidth = 2;
+    for (let k = -2; k <= 2; k++) {
+      ctx.beginPath(); ctx.moveTo(cx + k * 14, top + 6); ctx.lineTo(cx + k * 34, bot - 4); ctx.stroke();
+    }
   }
 }

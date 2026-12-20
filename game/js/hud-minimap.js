@@ -61,6 +61,14 @@ export function drawMinimap(ctx, mission, hm, sim, plane, wind, villages, firebr
   // Airstrip.
   ctx.fillStyle = '#cfd8e2';
   ctx.fillRect(sx(mission.airstrip.x) - 1.5, sy(mission.airstrip.y - mission.airstrip.len / 2), 3, mission.airstrip.len / WORLD * mh);
+  // Spot fire marker: red ring ahead of the front.
+  if (sim.spot) {
+    const sx = x + (sim.spot.x / WORLD) * w, sy = y + 34 + (sim.spot.y / WORLD) * (h - 38);
+    ctx.strokeStyle = '#ff5040'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(sx, sy, 5, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#ff5040';
+    ctx.beginPath(); ctx.arc(sx, sy, 2, 0, Math.PI * 2); ctx.fill();
+  }
   // Villages.
   for (const v of villages) {
     ctx.fillStyle = v.burned ? '#5a4a42' : v.eta < 120 ? '#ff5040' : v.eta < 300 ? '#ffb347' : '#7ce38b';

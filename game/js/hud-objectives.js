@@ -105,7 +105,9 @@ export function drawObjectives(ctx, state) {
       ? `${v.name} is gone. Save the next town — hit the head now.`
       : v.saved
         ? `${v.name} is safe. Keep the line wet and watch the wind.`
-        : `Fire running ${wind.compass()}, ETA ${formatEta(v.eta)}. Hit the head, then hold the line.`;
+        : v.eta < 180
+          ? `EVAC: convoy rolling, ETA ${formatEta(v.eta)}. Open the road!`
+          : `Fire ${wind.compass()}, ETA ${formatEta(v.eta)}. Hit the head, hold the line.`;
     ctx.font = '700 17px Arial'; ctx.fillStyle = '#eaf6ff';
     wrapText(ctx, line, rw - 56).forEach((l, i) => ctx.fillText(l, rx + 46, ry + 41 + i * 18));
   }

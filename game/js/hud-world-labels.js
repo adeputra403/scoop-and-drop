@@ -36,7 +36,7 @@ function drawPill(ctx, p) {
 }
 
 export function drawWorldLabels(ctx, cam, state) {
-  const { mission, hm, villages, plane, target, extinguishedPct, firebreakPct, lastDrop, firebreak } = state;
+  const { mission, hm, villages, plane, target, extinguishedPct, firebreakPct, lastDrop, firebreak, spot } = state;
   const pills = [];
   let ringTop = null;
   // Drop target: a ground footprint ellipse plus a tall upright ring
@@ -126,6 +126,28 @@ export function drawWorldLabels(ctx, cam, state) {
     const s = cam.project(lake.x, lake.y, 8);
     if (s && s.fwd < 2400 && s.x > 140 && s.x < 1140 && s.y < 420) {
       pills.push({ text: plane.scooping ? `SCOOPING ${Math.round(plane.water)}%` : 'SCOOP LAKE', x: s.x, y: s.y - 40, anchorX: s.x, anchorY: s.y, border: '#7cc4ea' });
+    }
+    break;
+  }
+  // Spot fire: ember smouldering ahead of the front on a countdown.
+  if (spot) {
+    const s = cam.project(spot.x, spot.y, 40);
+    if (s && s.fwd < 2800) {
+      const secs = Math.max(0, Math.ceil(spot.left));
+      pills.push({ text: `SPOT FIRE 0:${String(secs).padStart(2, '0')}`, x: s.x, y: s.y - 64, anchorX: s.x, anchorY: s.y, border: '#ff5040', textColor: '#ffd9d0' });
+      ctx.strokeStyle = 'rgba(255,80,64,0.9)'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(s.x, s.y, 16, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,120,60,0.95)';
+      ctx.beginPath(); ctx.moveTo(s.x - 7, s.y); ctx.lineTo(s.x, s.y - 20); ctx.lineTo(s.x + 7, s.y); ctx.closePath(); ctx.fill();
+    }
+  }
+  // Evacuation: when a village ETA drops under 3 minutes the convoy
+  // rolls; the pilot must open its road with retardant or kill the head.
+  for (const v of villages) {
+    if (v.burned || v.saved || v.eta >= 180) continue;
+    const s = cam.project(v.x, v.y, 40);
+    if (s && s.fwd < 2800) {
+      pills.push({ text: `EVAC ${v.name.toUpperCase()}`, x: s.x + 130, y: s.y - 96, anchorX: s.x, anchorY: s.y, border: '#ffb347', textColor: '#ffe9c4' });
     }
     break;
   }

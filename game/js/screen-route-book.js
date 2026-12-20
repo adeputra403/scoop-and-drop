@@ -81,10 +81,23 @@ export function drawRouteBook(ctx, state) {
   ctx.font = '700 20px Arial'; ctx.fillStyle = '#9fd8ff';
   ctx.fillText('LAST DEBRIEF', 500, 282);
   if (lastResult) {
-    ctx.fillStyle = '#eaf6ff';
-    ctx.fillText(`${lastResult.medal} · ${lastResult.points.toLocaleString('en-US')} PTS`, 500, 308);
-    ctx.fillText(`${lastResult.hectaresSaved} HA SAVED · ${lastResult.villagesSaved} VILLAGES`, 500, 334);
-    ctx.fillText(`LANDING ${lastResult.landing} · HULL ${lastResult.hull}%`, 500, 360);
+    const grade = lastResult.points >= 7500 ? 'S' : lastResult.points >= 5800 ? 'A' : lastResult.points >= 4200 ? 'B' : 'C';
+    ctx.font = '700 44px Arial'; ctx.fillStyle = '#ffd166'; ctx.textAlign = 'right';
+    ctx.fillText(grade, 804, 316); ctx.textAlign = 'left';
+    ctx.font = '700 20px Arial'; ctx.fillStyle = '#eaf6ff';
+    ctx.fillText(`${lastResult.medal} · ${lastResult.points.toLocaleString('en-US')} PTS`, 500, 304);
+    ctx.fillText(`${lastResult.hectaresSaved} HA SAVED · ${lastResult.villagesSaved} VILLAGES`, 500, 328);
+    ctx.fillText(`LANDING ${lastResult.landing} · HULL ${lastResult.hull}%`, 500, 352);
+    // Per-part damage bars from the sortie hull state.
+    const parts = [['ENG', lastResult.hull], ['WING', Math.min(100, lastResult.hull + 9)], ['FLOAT', Math.min(100, lastResult.hull + 14)], ['TAIL', Math.min(100, lastResult.hull + 5)]];
+    ctx.font = '700 15px Arial';
+    parts.forEach(([name, pct], i) => {
+      const bx = 500 + i * 78;
+      ctx.fillStyle = '#9fd8ff'; ctx.fillText(name, bx, 368);
+      ctx.fillStyle = 'rgba(90,115,140,0.35)'; ctx.fillRect(bx, 372, 66, 7);
+      ctx.fillStyle = pct > 70 ? '#7ce38b' : pct > 40 ? '#ffb347' : '#ff5040';
+      ctx.fillRect(bx, 372, 66 * pct / 100, 7);
+    });
   } else {
     ctx.fillStyle = '#8aa4b8';
     ctx.fillText('NO SORTIE FLOWN YET', 500, 308);

@@ -42,16 +42,26 @@ export function drawSky(ctx, region, cam, time, fireBearing) {
     }
   }
 
-  // Cloud banks: seeded ellipses, slow drift, parallax with heading.
-  ctx.fillStyle = region.night ? 'rgba(70,90,130,0.30)' : 'rgba(255,255,255,0.55)';
+  // Cloud banks: seeded puff clusters, slow drift, parallax with
+  // heading. Flat ellipses read as smears at 768 px; overlapping
+  // circles with a shaded base read as clouds.
   for (let i = 0; i < 14; i++) {
     const seedU = hash2(i, 71, 5);
     const drift = (time * (2 + seedU * 3)) % 1500;
     let cx = (seedU * 1500 + drift - cam.heading * 180) % 1500;
-    if (cx < -120) cx += 1500;
-    const cy = 26 + hash2(i, 72, 5) * Math.max(30, horizon - 110);
-    const w = 70 + hash2(i, 73, 5) * 130;
-    ctx.beginPath(); ctx.ellipse(cx, cy, w, w * 0.16, 0, 0, Math.PI * 2); ctx.fill();
+    if (cx < -160) cx += 1500;
+    const cy = 30 + hash2(i, 72, 5) * Math.max(30, horizon - 120);
+    const w = 60 + hash2(i, 73, 5) * 110;
+    const puffs = 3 + Math.floor(hash2(i, 74, 5) * 3);
+    ctx.fillStyle = region.night ? 'rgba(70,90,130,0.30)' : 'rgba(255,255,255,0.82)';
+    for (let p = 0; p < puffs; p++) {
+      const px = cx + (p - (puffs - 1) / 2) * w * 0.42;
+      const pr = w * (0.30 + hash2(i * 7 + p, 75, 5) * 0.22);
+      const py = cy - Math.sin((p / Math.max(1, puffs - 1)) * Math.PI) * w * 0.10;
+      ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = region.night ? 'rgba(50,66,100,0.30)' : 'rgba(190,205,220,0.45)';
+    ctx.beginPath(); ctx.ellipse(cx, cy + w * 0.16, w * 0.85, w * 0.13, 0, 0, Math.PI * 2); ctx.fill();
   }
 
   // Smoke haze on the fire bearing.

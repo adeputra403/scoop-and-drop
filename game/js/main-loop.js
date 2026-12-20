@@ -29,6 +29,7 @@ import { drawHeading, bearingTo } from './hud-heading.js';
 import { drawMinimap } from './hud-minimap.js';
 import { drawDials } from './hud-dials.js';
 import { drawMissionCard } from './hud-mission-card.js';
+import { drawObjectives } from './hud-objectives.js';
 import { drawWorldLabels, drawPopups } from './hud-world-labels.js';
 import { scoreMission } from './scoring.js';
 import { evaluateBadges, BADGES } from './stamps-badges.js';
@@ -242,6 +243,17 @@ function renderPlay() {
   drawMinimap(ctx, game.mission, game.hm, game.sim, plane, game.wind, game.villages, game.firebreak);
   drawDials(ctx, plane, game.warnings, game.time);
   drawMissionCard(ctx, game.mission, plane, game.villages, game.selected, game.extinguishedPct);
+  // Live score from the debrief's own formula, so the hero number and
+  // the end-of-sortie number are the same accounting.
+  const liveScore = scoreMission({
+    mission: game.mission, sim: game.sim, villages: game.villages,
+    plane, time: game.missionTime, firebreakPct: game.firebreakPct, bestLanding: game.bestLanding,
+  }).points;
+  drawObjectives(ctx, {
+    mission: game.mission, plane, villages: game.villages,
+    extinguishedPct: game.extinguishedPct, firebreakPct: game.firebreakPct,
+    bestLanding: game.bestLanding, lastDrop: game.lastDrop, score: liveScore, wind: game.wind,
+  });
   drawPopups(ctx, game.popups);
   // Controls hint, one line, above the dial strip. It sits on a solid
   // backing pill: mid-drop the white water curtain falls exactly here,

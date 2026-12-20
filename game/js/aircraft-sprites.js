@@ -16,12 +16,15 @@ export function drawPlaneShadow(ctx, cam, plane, hmHeight) {
 }
 
 export function drawPlane(ctx, plane, time, dropping) {
-  const cx = 640, cy = 302;
+  const cx = 640, cy = 256;
   ctx.save();
   ctx.translate(cx, cy);
   ctx.rotate(plane.roll * 0.42);
   const bob = Math.sin(time * 2.1) * 2;
   ctx.translate(0, bob);
+  // Drawn 1.65x: at the old size the bomber spanned ~19% of the frame
+  // and read as a token at 768 px; the R2 band flies 40-70% spans.
+  ctx.scale(1.65, 1.65);
   const span = plane.aircraft.span; // half-span px
 
   // Horizontal tail.
@@ -87,15 +90,16 @@ export function drawPlane(ctx, plane, time, dropping) {
   }
   ctx.restore();
 
-  // Water curtain while dropping: a sheet from belly to ground.
+  // Water curtain while dropping: a sheet from belly to ground, sized
+  // to the 1.65x airframe (belly tank bottom sits near cy + 88).
   if (dropping) {
-    const grad = ctx.createLinearGradient(0, cy + 40, 0, cy + 130);
+    const grad = ctx.createLinearGradient(0, cy + 66, 0, cy + 156);
     grad.addColorStop(0, 'rgba(215,240,255,0.85)');
     grad.addColorStop(1, 'rgba(215,240,255,0.15)');
     ctx.fillStyle = grad;
     ctx.beginPath();
-    ctx.moveTo(cx - 16, cy + 40); ctx.lineTo(cx + 16, cy + 40);
-    ctx.lineTo(cx + 44, cy + 132); ctx.lineTo(cx - 44, cy + 132);
+    ctx.moveTo(cx - 26, cy + 66); ctx.lineTo(cx + 26, cy + 66);
+    ctx.lineTo(cx + 72, cy + 156); ctx.lineTo(cx - 72, cy + 156);
     ctx.closePath(); ctx.fill();
   }
 }

@@ -17,6 +17,11 @@ export function createFireSim(hm, mission, rng) {
   const intensity = new Float32Array(GRID * GRID);
   const wet = new Float32Array(GRID * GRID);
   let burning = 0, scorched = 0, extinguishedCells = 0, ignitedCells = 0, accumulator = 0;
+  // Spot fire: wind-blown embers land ahead of the front and smoulder
+  // on a visible countdown before they take hold as a new ignition.
+  // The pilot must choose: chase the spot or hold the firebreak line.
+  // A water footprint over the smoulder clears it.
+  let spot = null, spotTimer = 26, spotEnabled = true;
 
   function igniteCell(i, strength) {
     if (state[i] === C_UNBURNED) {
@@ -62,10 +67,47 @@ export function createFireSim(hm, mission, rng) {
       }
     }
     for (const ni of toIgnite) igniteCell(ni, 0.35 + rng() * 0.3);
+    // Spot-fire cycle (deterministic: mission PRNG + fixed tick).
+    if (spot) {
+      spot.left -= TICK;
+      if (spot.left <= 0) {
+        const gx = Math.floor(spot.x / CELL), gy = Math.floor(spot.y / CELL);
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+          const nx = gx + dx, ny = gy + dy;
+          if (nx < 0 || ny < 0 || nx >= GRID || ny >= GRID) continue;
+          const ni = ny * GRID + nx;
+          if (FUEL[hm.type[ni]] > 0) igniteCell(ni, 0.55 + rng() * 0.3);
+        }
+        spot = null; spotTimer = 30 + rng() * 18;
+      }
+    } else if (spotEnabled && burning > 12) {
+      spotTimer -= TICK;
+      if (spotTimer <= 0) {
+        // Land the ember 7-11 cells downwind of the front tip (the
+        // burning cell furthest along the wind vector).
+        let tip = null, tipScore = -Infinity;
+        for (let gy = 0; gy < GRID; gy++) for (let gx = 0; gx < GRID; gx++) {
+          if (state[gy * GRID + gx] !== C_BURNING) continue;
+          const sc = gx * wx + gy * wy;
+          if (sc > tipScore) { tipScore = sc; tip = { gx, gy }; }
+        }
+        if (tip) {
+          const jump = 7 + Math.floor(rng() * 5);
+          const sx = Math.round(tip.gx + wx * jump), sy = Math.round(tip.gy + wy * jump);
+          if (sx >= 1 && sy >= 1 && sx < GRID - 1 && sy < GRID - 1 && FUEL[hm.type[sy * GRID + sx]] > 0 && state[sy * GRID + sx] === C_UNBURNED) {
+            spot = { x: sx * CELL + CELL / 2, y: sy * CELL + CELL / 2, left: 14 };
+          } else spotTimer = 6;
+        } else spotTimer = 6;
+      }
+    }
   }
 
   return {
     state, intensity,
+    get spot() { return spot; },
+    // Staging/test hook: seed a smouldering spot fire at a world point.
+    seedSpot(x, y, left = 12) { spot = { x, y, left }; },
+    setSpotEnabled(on) { spotEnabled = on; },
     step(dt, wind) {
       accumulator += dt;
       while (accumulator >= TICK) { accumulator -= TICK; tick(wind); }
@@ -74,6 +116,10 @@ export function createFireSim(hm, mission, rng) {
     // extinguished; unburned cells get a short wet guard.
     extinguishAt(x, y, r) {
       let put = 0;
+      if (spot) {
+        const dx = spot.x - x, dy = spot.y - y;
+        if (dx * dx + dy * dy <= r * r) { spot = null; spotTimer = 34; }
+      }
       const gx0 = Math.floor((x - r) / CELL), gx1 = Math.ceil((x + r) / CELL);
       const gy0 = Math.floor((y - r) / CELL), gy1 = Math.ceil((y + r) / CELL);
       for (let gy = gy0; gy <= gy1; gy++) for (let gx = gx0; gx <= gx1; gx++) {

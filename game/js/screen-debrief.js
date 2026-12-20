@@ -5,7 +5,7 @@
 export function drawDebrief(ctx, result, mission, newBadges) {
   ctx.fillStyle = 'rgba(6,10,16,0.72)';
   ctx.fillRect(0, 0, 1280, 480);
-  const x = 340, y = 64, w = 600, h = 352;
+  const x = 340, y = 52, w = 600, h = 376;
   ctx.fillStyle = 'rgba(10,18,28,0.96)';
   ctx.fillRect(x, y, w, h);
   ctx.strokeStyle = 'rgba(140,180,210,0.5)';
@@ -33,7 +33,7 @@ export function drawDebrief(ctx, result, mission, newBadges) {
   ];
   ctx.font = '700 20px Arial';
   rows.forEach(([label, value], i) => {
-    const ry = y + 190 + i * 24;
+    const ry = y + 186 + i * 21;
     ctx.textAlign = 'left'; ctx.fillStyle = '#9fd8ff';
     ctx.fillText(label, x + 60, ry);
     ctx.textAlign = 'right'; ctx.fillStyle = '#ffffff';
@@ -41,7 +41,7 @@ export function drawDebrief(ctx, result, mission, newBadges) {
   });
   if (newBadges && newBadges.length) {
     ctx.textAlign = 'center'; ctx.fillStyle = '#ffd166';
-    ctx.fillText(`BADGE: ${newBadges.map((b) => b.name.toUpperCase()).join(' · ')}`, 640, y + h - 44);
+    ctx.fillText(`BADGE: ${newBadges.map((b) => b.name.toUpperCase()).join(' · ')}`, 640, y + h - 40);
   }
   ctx.textAlign = 'center'; ctx.fillStyle = '#8aa4b8';
   ctx.fillText('ENTER ROUTE BOOK · R FLY AGAIN', 640, y + h - 16);

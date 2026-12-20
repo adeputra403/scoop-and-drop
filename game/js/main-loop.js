@@ -236,7 +236,7 @@ function renderPlay() {
   drawWorldLabels(ctx, game.cam, {
     mission: game.mission, hm: game.hm, villages: game.villages, plane,
     target: game.target, extinguishedPct: game.extinguishedPct,
-    firebreakPct: game.firebreakPct, lastDrop: game.lastDrop, firebreak: game.firebreak,
+    firebreakPct: game.firebreakPct, lastDrop: game.lastDrop, firebreak: game.firebreak, spot: game.sim.spot,
   });
   drawTapes(ctx, plane, game.hm);
   drawHeading(ctx, plane, game.target);

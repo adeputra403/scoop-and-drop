@@ -281,6 +281,7 @@ function mark(game, leg) {
 function stageHero(game, stepGame) {
   const { startMission } = game._api;
   startMission(17);
+  game.sim.setSpotEnabled(false);
   mark(game, 'start');
   scoopRun(game, stepGame);
   mark(game, 'scoop1');
@@ -304,17 +305,21 @@ function stageHero(game, stepGame) {
   // Final pose: 1.2 km south of the front so the fire, the falling
   // curtain and the extinguished patch all sit inside the frame above
   // the dial strip, nose north, mid-release.
-  plane.x = 2600; plane.y = 3200; plane.heading = -0.08;
-  plane.alt = 520; plane.speed = 142; plane.throttle = 0.72;
+  plane.x = 2600; plane.y = 3120; plane.heading = -0.08;
+  plane.alt = 470; plane.speed = 142; plane.throttle = 0.72;
   plane.pitch = 0; plane.roll = 0.2; plane.vspeed = 0;
   game.wind.shiftIn = 45;
+  // An ember landed ahead of the front two ticks ago and is smouldering
+  // on its countdown — the same state the sim's spot cycle produces.
+  game.sim.seedSpot(2850, 2450, 12);
   stepGame(makeInput({ selectWater: true, drop: true }));
-  for (let i = 0; i < 0.8 / STEP; i++) stepGame(holdInput(plane, 520, 142, -0.08));
+  for (let i = 0; i < 0.8 / STEP; i++) stepGame(holdInput(plane, 470, 142, -0.08));
 }
 
 function stageScoop(game, stepGame) {
   const { startMission } = game._api;
   startMission(19); // Alpine Lakes
+  game.sim.setSpotEnabled(false);
   circuit(game, stepGame, 18);
   const lake = game.mission.lakes[0];
   const lakeAlt = heightAt(game.hm, lake.x, lake.y) + 22;
@@ -331,6 +336,7 @@ function stageScoop(game, stepGame) {
 function stageNight(game, stepGame) {
   const { startMission } = game._api;
   startMission(22); // Night Ridge, three villages
+  game.sim.setSpotEnabled(false);
   circuit(game, stepGame, 50);
   // Half the firebreak was laid on an earlier leg of this sortie; the same
   // retardant cells a flown pass writes.
@@ -344,6 +350,7 @@ function stageNight(game, stepGame) {
   plane.speed = 128; plane.throttle = 0.6; plane.water = 34; plane.retardant = 1;
   plane.fuel = 41; plane.hull = 58;
   game.wind.shiftIn = 12;
+  game.sim.seedSpot(2450, 2350, 9);
   // Sink toward the ridge so PULL UP is honestly lit.
   for (let i = 0; i < 0.4 / STEP; i++) stepGame(makeInput({ pitch: -0.5, throttleDelta: 0 }));
 }
@@ -351,6 +358,7 @@ function stageNight(game, stepGame) {
 function stageRoutes(game) {
   const { startMission } = game._api;
   startMission(17);
+  game.sim.setSpotEnabled(false);
   const pattern = ['GOLD', 'SILVER', 'BRONZE', 'SILVER', 'GOLD', 'BRONZE', 'SILVER', 'GOLD', 'SILVER', 'BRONZE', 'GOLD', 'SILVER', 'BRONZE', 'GOLD', 'SILVER', 'SILVER'];
   game.stamps = new Array(48).fill(null);
   pattern.forEach((m, i) => { game.stamps[i] = m; });
@@ -379,6 +387,10 @@ function stageRoutes(game) {
 
 export function stageShot(name, game, api) {
   game._api = api;
+  // Staging poses set the spot-fire state explicitly at the freeze;
+  // the natural ember cycle stays off so a long staging circuit
+  // cannot ignite a spot fire that ends the mission mid-pose.
+  if (game.sim) game.sim.setSpotEnabled(false);
   const stepGame = api.stepGame;
   if (name === 'scoop') stageScoop(game, stepGame);
   else if (name === 'night') stageNight(game, stepGame);
